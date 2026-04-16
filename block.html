@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <script src="https://sdk.marketingcloudapps.com/sdk.js"></script>
+</head>
+
+<body>
+  <h3>Editor de Banner</h3>
+
+  <label>Texto:</label><br>
+  <input type="text" id="texto" placeholder="Escribe aquí"><br><br>
+
+  <label>Color de fondo:</label><br>
+  <input type="color" id="color"><br><br>
+
+  <script>
+    var connection = new Postmonger.Session();
+
+    connection.on('initActivity', function(data) {
+      if (data && data.metaData && data.metaData.customFields) {
+        document.getElementById("texto").value = data.metaData.customFields.texto || '';
+        document.getElementById("color").value = data.metaData.customFields.color || '#ffffff';
+      }
+    });
+
+    function guardar() {
+      var texto = document.getElementById("texto").value;
+      var color = document.getElementById("color").value;
+
+connection.trigger('updateActivity', {
+  metaData: {
+    customFields: {
+      texto: texto,
+      color: color
+    }
+  },
+  content: `<div style="background:${color};padding:20px;color:#000;">
+              <h2>${texto}</h2>
+            </div>`
+});
+    }
+
+    document.getElementById("texto").addEventListener("input", guardar);
+    document.getElementById("color").addEventListener("input", guardar);
+  </script>
+</body>
+</html>
